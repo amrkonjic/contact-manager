@@ -17,10 +17,10 @@ public class ContactsController : ControllerBase
 
     // GET: api/contacts
     [HttpGet]
-    public async Task<ActionResult<List<ContactDto>>> GetAll()
+    public async Task<ActionResult<PagedResult<ContactDto>>> GetAll([FromQuery] ContactQueryParameters parameters)
     {
-        var contacts = await _contactService.GetAllAsync();
-        return Ok(contacts);
+        var result = await _contactService.GetAllAsync(parameters);
+        return Ok(result);
     }
 
     // GET: api/contacts/5
@@ -72,4 +72,5 @@ public class ContactsController : ControllerBase
 
         return NoContent();
     }
+
 }

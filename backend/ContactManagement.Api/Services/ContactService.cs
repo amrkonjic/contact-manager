@@ -14,15 +14,61 @@ public class ContactService : IContactService
         _context = context;
     }
 
-    public async Task<List<ContactDto>> GetAllAsync()
+    public async Task<PagedResult<ContactDto>> GetAllAsync(ContactQueryParameters parameters)
     {
-        var contacts = await _context.Contacts
+        var page = parameters.Page < 1 ? 1 : parameters.Page;
+        var pageSize = Math.Clamp(parameters.PageSize, 1, 100);
+
+        var query = _context.Contacts
             .Include(c => c.PhoneNumbers)
             .Include(c => c.Emails)
             .Include(c => c.ContactTags).ThenInclude(ct => ct.Tag)
+            .AsQueryable();
+
+        // Search po imenu, prezimenu, e-mailu, telefonu, tagu
+        if (!string.IsNullOrWhiteSpace(parameters.Search))
+        {
+            var search = parameters.Search.ToLower();
+            query = query.Where(c =>
+                c.FirstName.ToLower().Contains(search) ||
+                c.LastName.ToLower().Contains(search) ||
+                c.Emails.Any(e => e.Value.ToLower().Contains(search)) ||
+                c.PhoneNumbers.Any(p => p.Value.ToLower().Contains(search)) ||
+                c.ContactTags.Any(ct => ct.Tag.Name.ToLower().Contains(search)));
+        }
+
+        // Filter po točnom nazivu taga
+        if (!string.IsNullOrWhiteSpace(parameters.Tag))
+        {
+            query = query.Where(c => c.ContactTags.Any(ct => ct.Tag.Name == parameters.Tag));
+        }
+
+        var totalCount = await query.CountAsync();
+
+        // Sortiranje
+        query = (parameters.SortBy?.ToLower(), parameters.SortDescending) switch
+        {
+            ("firstname", false) => query.OrderBy(c => c.FirstName),
+            ("firstname", true) => query.OrderByDescending(c => c.FirstName),
+            ("lastname", false) => query.OrderBy(c => c.LastName),
+            ("lastname", true) => query.OrderByDescending(c => c.LastName),
+            ("city", false) => query.OrderBy(c => c.City),
+            ("city", true) => query.OrderByDescending(c => c.City),
+            _ => query.OrderBy(c => c.LastName) // default
+        };
+
+        var contacts = await query
+            .Skip((parameters.Page - 1) * parameters.PageSize)
+            .Take(parameters.PageSize)
             .ToListAsync();
 
-        return contacts.Select(MapToDto).ToList();
+        return new PagedResult<ContactDto>
+        {
+            Items = contacts.Select(MapToDto).ToList(),
+            TotalCount = totalCount,
+            Page = parameters.Page,
+            PageSize = parameters.PageSize
+        };
     }
 
     public async Task<ContactDto?> GetByIdAsync(int id)
@@ -157,4 +203,6 @@ public class ContactService : IContactService
                 .ToList()
         };
     }
+
+
 }

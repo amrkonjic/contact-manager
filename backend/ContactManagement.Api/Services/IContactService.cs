@@ -4,7 +4,7 @@ namespace ContactManagement.Api.Services;
 
 public interface IContactService
 {
-    Task<List<ContactDto>> GetAllAsync();
+    Task<PagedResult<ContactDto>> GetAllAsync(ContactQueryParameters parameters);
     Task<ContactDto?> GetByIdAsync(int id);
     Task<ContactDto> CreateAsync(CreateContactDto dto);
     Task<bool> UpdateAsync(int id, UpdateContactDto dto);
