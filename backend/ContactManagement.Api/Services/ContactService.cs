@@ -205,4 +205,62 @@ public class ContactService : IContactService
     }
 
 
+    public async Task<bool> AddTagAsync(int contactId, string tagName)
+    {
+        var contact = await _context.Contacts
+            .Include(c => c.ContactTags).ThenInclude(ct => ct.Tag)
+            .FirstOrDefaultAsync(c => c.Id == contactId);
+
+        if (contact is null)
+        {
+            return false;
+        }
+
+        tagName = tagName.Trim();
+
+        var alreadyHasTag = contact.ContactTags
+            .Any(ct => ct.Tag != null && ct.Tag.Name.ToLower() == tagName.ToLower());
+
+        if (alreadyHasTag)
+        {
+            return true; // već ima taj tag, nema se što raditi
+        }
+
+        var tag = await _context.Tags
+            .FirstOrDefaultAsync(t => t.Name.ToLower() == tagName.ToLower());
+
+        tag ??= new Tag { Name = tagName };
+
+        contact.ContactTags.Add(new ContactTag { Contact = contact, Tag = tag });
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> RemoveTagAsync(int contactId, string tagName)
+    {
+        var contact = await _context.Contacts
+            .Include(c => c.ContactTags).ThenInclude(ct => ct.Tag)
+            .FirstOrDefaultAsync(c => c.Id == contactId);
+
+        if (contact is null)
+        {
+            return false;
+        }
+
+        tagName = tagName.Trim();
+
+        var contactTag = contact.ContactTags
+            .FirstOrDefault(ct => ct.Tag.Name.ToLower() == tagName.ToLower());
+
+        if (contactTag is null)
+        {
+            return false; // kontakt nema taj tag
+        }
+
+        _context.ContactTags.Remove(contactTag);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
 }

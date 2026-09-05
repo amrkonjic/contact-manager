@@ -73,4 +73,37 @@ public class ContactsController : ControllerBase
         return NoContent();
     }
 
+    // POST: api/contacts/5/tags
+    [HttpPost("{id:int}/tags")]
+    public async Task<IActionResult> AddTag(int id, [FromBody] string tagName)
+    {
+        if (string.IsNullOrWhiteSpace(tagName))
+        {
+            return BadRequest(new { message = "Tag name cannot be empty." });
+        }
+
+        var success = await _contactService.AddTagAsync(id, tagName);
+
+        if (!success)
+        {
+            return NotFound(new { message = $"Contact with id {id} was not found." });
+        }
+
+        return NoContent();
+    }
+
+    // DELETE: api/contacts/5/tags/Rad
+    [HttpDelete("{id:int}/tags/{tagName}")]
+    public async Task<IActionResult> RemoveTag(int id, string tagName)
+    {
+        var success = await _contactService.RemoveTagAsync(id, tagName);
+
+        if (!success)
+        {
+            return NotFound(new { message = $"Tag '{tagName}' was not found on contact {id}." });
+        }
+
+        return NoContent();
+    }
+
 }
