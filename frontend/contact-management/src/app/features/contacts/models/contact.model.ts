@@ -35,3 +35,26 @@ export interface PagedResult<T> {
   page: number;
   pageSize: number;
 }
+
+export interface CreatePhoneNumber {
+  type: string;
+  value: string;
+}
+
+export interface CreateEmail {
+  type: string;
+  value: string;
+}
+
+export interface CreateContact {
+  firstName: string;
+  lastName: string;
+  street?: string;
+  city?: string;
+  postalCode?: string;
+  country?: string;
+  description?: string;
+  phoneNumbers: CreatePhoneNumber[];
+  emails: CreateEmail[];
+  tags: string[];
+}

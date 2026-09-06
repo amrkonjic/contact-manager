@@ -1,1 +1,35 @@
-<p>contact-detail works!</p>
+@if (notFound()) {
+  <p>Kontakt nije pronađen.</p>
+  <a routerLink="/contacts">Natrag na listu</a>
+}
+
+@if (contact(); as c) {
+  <h1>{{ c.firstName }} {{ c.lastName }}</h1>
+
+  <p>{{ c.street }}, {{ c.postalCode }} {{ c.city }}, {{ c.country }}</p>
+  <p>{{ c.description }}</p>
+
+  <h3>Telefoni</h3>
+  <ul>
+    @for (phone of c.phoneNumbers; track phone.id) {
+      <li>{{ phone.type }}: {{ phone.value }}</li>
+    }
+  </ul>
+
+  <h3>E-mailovi</h3>
+  <ul>
+    @for (email of c.emails; track email.id) {
+      <li>{{ email.type }}: {{ email.value }}</li>
+    }
+  </ul>
+
+  <h3>Tagovi</h3>
+  <ul>
+    @for (tag of c.tags; track tag.id) {
+      <li>{{ tag.name }}</li>
+    }
+  </ul>
+
+  <a [routerLink]="['/contacts', c.id, 'edit']">Uredi</a>
+  <a routerLink="/contacts">Natrag na listu</a>
+}

@@ -1,1 +1,11 @@
-<h1>contact-list works!</h1>
+<h1>Kontakti ({{ totalCount() }})</h1>
+
+<ul>
+  @for (contact of contacts(); track contact.id) {
+    <li>
+      <a [routerLink]="['/contacts', contact.id]">
+        {{ contact.firstName }} {{ contact.lastName }} — {{ contact.city }}
+      </a>
+    </li>
+  }
+</ul>

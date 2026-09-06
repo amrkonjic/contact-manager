@@ -1,1 +1,69 @@
-<p>contact-form works!</p>
+<h1>{{ isEditMode() ? 'Uredi kontakt' : 'Novi kontakt' }}</h1>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <label>
+    Ime
+    <input formControlName="firstName">
+  </label>
+
+  <label>
+    Prezime
+    <input formControlName="lastName">
+  </label>
+
+  <label>
+    Ulica
+    <input formControlName="street">
+  </label>
+
+  <label>
+    Grad
+    <input formControlName="city">
+  </label>
+
+  <label>
+    Poštanski broj
+    <input formControlName="postalCode">
+  </label>
+
+  <label>
+    Država
+    <input formControlName="country">
+  </label>
+
+  <label>
+    Opis
+    <textarea formControlName="description"></textarea>
+  </label>
+
+  <h3>Telefoni</h3>
+  <div formArrayName="phoneNumbers">
+    @for (phone of phoneNumbers.controls; track $index) {
+      <div [formGroupName]="$index">
+        <input formControlName="type" placeholder="Tip (npr. Mobile)">
+        <input formControlName="value" placeholder="Broj">
+        <button type="button" (click)="removePhone($index)">Ukloni</button>
+      </div>
+    }
+  </div>
+  <button type="button" (click)="addPhone()">+ Dodaj telefon</button>
+
+  <h3>E-mailovi</h3>
+  <div formArrayName="emails">
+    @for (email of emails.controls; track $index) {
+      <div [formGroupName]="$index">
+        <input formControlName="type" placeholder="Tip (npr. Work)">
+        <input formControlName="value" placeholder="E-mail">
+        <button type="button" (click)="removeEmail($index)">Ukloni</button>
+      </div>
+    }
+  </div>
+  <button type="button" (click)="addEmail()">+ Dodaj e-mail</button>
+
+  <label>
+    Tagovi (odvojeni zarezom)
+    <input formControlName="tags" placeholder="Rad, Prijatelj">
+  </label>
+
+  <button type="submit">Spremi</button>
+</form>
