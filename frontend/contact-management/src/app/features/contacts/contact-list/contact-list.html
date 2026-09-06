@@ -1,11 +1,42 @@
 <h1>Kontakti ({{ totalCount() }})</h1>
 
-<ul>
-  @for (contact of contacts(); track contact.id) {
-    <li>
-      <a [routerLink]="['/contacts', contact.id]">
-        {{ contact.firstName }} {{ contact.lastName }} — {{ contact.city }}
-      </a>
-    </li>
-  }
-</ul>
+<div>
+  <input
+    [(ngModel)]="search"
+    (ngModelChange)="onSearchChange()"
+    placeholder="Pretraži po imenu, prezimenu, emailu, telefonu ili tagu">
+
+  <input
+    [(ngModel)]="tag"
+    (ngModelChange)="onSearchChange()"
+    placeholder="Filtriraj po tagu (npr. Rad)">
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th (click)="onSortChange('firstname')">Ime</th>
+      <th (click)="onSortChange('lastname')">Prezime</th>
+      <th (click)="onSortChange('city')">Grad</th>
+      <th>Tagovi</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (contact of contacts(); track contact.id) {
+      <tr>
+        <td><a [routerLink]="['/contacts', contact.id]">{{ contact.firstName }}</a></td>
+        <td>{{ contact.lastName }}</td>
+        <td>{{ contact.city }}</td>
+        <td>{{ contact.tags.map(t => t.name).join(', ') }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div>
+  <button (click)="prevPage()" [disabled]="page === 1">Prethodna</button>
+  <span>Stranica {{ page }} / {{ totalPages }}</span>
+  <button (click)="nextPage()" [disabled]="page === totalPages">Sljedeća</button>
+</div>
+
+<a routerLink="/contacts/new">+ Novi kontakt</a>

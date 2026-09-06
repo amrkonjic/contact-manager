@@ -40,7 +40,8 @@ public class ContactService : IContactService
         // Filter po točnom nazivu taga
         if (!string.IsNullOrWhiteSpace(parameters.Tag))
         {
-            query = query.Where(c => c.ContactTags.Any(ct => ct.Tag.Name == parameters.Tag));
+            var tagLower = parameters.Tag.ToLower();
+            query = query.Where(c => c.ContactTags.Any(ct => ct.Tag.Name.ToLower() == tagLower));
         }
 
         var totalCount = await query.CountAsync();
@@ -58,16 +59,16 @@ public class ContactService : IContactService
         };
 
         var contacts = await query
-            .Skip((parameters.Page - 1) * parameters.PageSize)
-            .Take(parameters.PageSize)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
         return new PagedResult<ContactDto>
         {
             Items = contacts.Select(MapToDto).ToList(),
             TotalCount = totalCount,
-            Page = parameters.Page,
-            PageSize = parameters.PageSize
+            Page = page,
+            PageSize = pageSize
         };
     }
 
