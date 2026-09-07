@@ -1,6 +1,15 @@
-<h1>Kontakti ({{ totalCount() }})</h1>
+<div class="page-header">
+  <div>
+    <h1>Kontakti</h1>
+    <p class="subtitle">{{ totalCount() }} kontakata</p>
+  </div>
 
-<div>
+  <a routerLink="/contacts/new" class="button button-primary">
+    + Novi kontakt
+  </a>
+</div>
+
+<div class="filters">
   <input
     [(ngModel)]="search"
     (ngModelChange)="onSearchChange()"
@@ -12,31 +21,71 @@
     placeholder="Filtriraj po tagu (npr. Rad)">
 </div>
 
-<table>
-  <thead>
-    <tr>
-      <th (click)="onSortChange('firstname')">Ime</th>
-      <th (click)="onSortChange('lastname')">Prezime</th>
-      <th (click)="onSortChange('city')">Grad</th>
-      <th>Tagovi</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (contact of contacts(); track contact.id) {
+<div class="table-container">
+  <table>
+    <thead>
       <tr>
-        <td><a [routerLink]="['/contacts', contact.id]">{{ contact.firstName }}</a></td>
-        <td>{{ contact.lastName }}</td>
-        <td>{{ contact.city }}</td>
-        <td>{{ contact.tags.map(t => t.name).join(', ') }}</td>
+        <th (click)="onSortChange('firstname')">Ime ↕</th>
+        <th (click)="onSortChange('lastname')">Prezime ↕</th>
+        <th (click)="onSortChange('city')">Grad ↕</th>
+        <th>Tagovi</th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
 
-<div>
-  <button (click)="prevPage()" [disabled]="page === 1">Prethodna</button>
-  <span>Stranica {{ page }} / {{ totalPages }}</span>
-  <button (click)="nextPage()" [disabled]="page === totalPages">Sljedeća</button>
+    <tbody>
+      @for (contact of contacts(); track contact.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['/contacts', contact.id]">
+              {{ contact.firstName }}
+            </a>
+          </td>
+
+          <td>{{ contact.lastName }}</td>
+
+          <td>{{ contact.city || '-' }}</td>
+
+          <td>
+            @if (contact.tags.length > 0) {
+              <div class="tags">
+                @for (tag of contact.tags; track tag.id) {
+                  <span class="tag">{{ tag.name }}</span>
+                }
+              </div>
+            } @else {
+              <span class="muted">-</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
 </div>
 
-<a routerLink="/contacts/new">+ Novi kontakt</a>
+@if (contacts().length === 0) {
+  <div class="empty-state">
+    Nema kontakata koji odgovaraju kriterijima.
+  </div>
+}
+
+<div class="pagination">
+  <button
+    type="button"
+    class="button button-secondary"
+    (click)="prevPage()"
+    [disabled]="page === 1">
+    ← Prethodna
+  </button>
+
+  <span>
+    Stranica {{ page }} / {{ totalPages }}
+  </span>
+
+  <button
+    type="button"
+    class="button button-secondary"
+    (click)="nextPage()"
+    [disabled]="page === totalPages">
+    Sljedeća →
+  </button>
+</div>

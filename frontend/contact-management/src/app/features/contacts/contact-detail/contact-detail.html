@@ -1,50 +1,118 @@
 @if (contact(); as c) {
-  <h1>{{ c.firstName }} {{ c.lastName }}</h1>
+  <div class="page-header">
+    <div>
+      <h1>{{ c.firstName }} {{ c.lastName }}</h1>
+      <p class="subtitle">Detalji kontakta</p>
+    </div>
 
-  <p>{{ c.street }}, {{ c.postalCode }} {{ c.city }}, {{ c.country }}</p>
-  <p>{{ c.description }}</p>
+    <div class="actions">
+      <a
+        [routerLink]="['/contacts', c.id, 'edit']"
+        class="button button-primary">
+        Uredi
+      </a>
 
-  <h3>Telefoni</h3>
-  <ul>
-    @for (phone of c.phoneNumbers; track phone.id) {
-      <li>{{ phone.type }}: {{ phone.value }}</li>
-    }
-  </ul>
+      <button
+        type="button"
+        class="button button-danger"
+        (click)="onDelete()">
+        Obriši
+      </button>
+    </div>
+  </div>
 
-  <h3>E-mailovi</h3>
-  <ul>
-    @for (email of c.emails; track email.id) {
-      <li>{{ email.type }}: {{ email.value }}</li>
-    }
-  </ul>
+  <div class="detail-grid">
+    <section class="card">
+      <h2>Osnovni podaci</h2>
 
-  <h3>Tagovi</h3>
+      <div class="detail-item">
+        <span class="label">Ime i prezime</span>
+        <span>{{ c.firstName }} {{ c.lastName }}</span>
+      </div>
 
-    <ul>
-    @for (tag of c.tags; track tag.id) {
-        <li>
-        {{ tag.name }}
+      <div class="detail-item">
+        <span class="label">Adresa</span>
+        <span>
+          {{ c.street || '-' }}<br>
+          {{ c.postalCode || '' }} {{ c.city || '' }}<br>
+          {{ c.country || '' }}
+        </span>
+      </div>
+
+      <div class="detail-item">
+        <span class="label">Opis</span>
+        <span>{{ c.description || '-' }}</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Telefoni</h2>
+
+      @if (c.phoneNumbers.length > 0) {
+        <ul class="contact-list">
+          @for (phone of c.phoneNumbers; track phone.id) {
+            <li>
+              <span class="contact-type">{{ phone.type }}</span>
+              <span>{{ phone.value }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Nema telefonskih brojeva.</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>E-mailovi</h2>
+
+      @if (c.emails.length > 0) {
+        <ul class="contact-list">
+          @for (email of c.emails; track email.id) {
+            <li>
+              <span class="contact-type">{{ email.type }}</span>
+              <span>{{ email.value }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Nema e-mail adresa.</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Tagovi</h2>
+
+      <div class="tags">
+        @for (tag of c.tags; track tag.id) {
+          <span class="tag">
+            {{ tag.name }}
+            <button
+              type="button"
+              class="remove-tag"
+              (click)="onRemoveTag(tag.name)">
+              ×
+            </button>
+          </span>
+        }
+      </div>
+
+      <div class="add-tag">
+        <input
+          [(ngModel)]="newTagName"
+          placeholder="Novi tag"
+          (keyup.enter)="onAddTag()">
+
         <button
-            type="button"
-            (click)="onRemoveTag(tag.name)">
-            x
+          type="button"
+          class="button button-secondary"
+          (click)="onAddTag()">
+          + Dodaj
         </button>
-        </li>
-    }
-    </ul>
+      </div>
+    </section>
+  </div>
 
-    <input
-    [(ngModel)]="newTagName"
-    placeholder="Novi tag (npr. Dobavljač)"
-    (keyup.enter)="onAddTag()">
-
-    <button
-    type="button"
-    (click)="onAddTag()">
-    + Dodaj tag
-    </button>
-
-  <a [routerLink]="['/contacts', c.id, 'edit']">Uredi</a>
-  <button (click)="onDelete()">Obriši</button>
-  <a routerLink="/contacts">Natrag na listu</a>
+  <a routerLink="/contacts" class="back-link">
+    ← Natrag na listu
+  </a>
 }

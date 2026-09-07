@@ -1,69 +1,135 @@
 <h1>{{ isEditMode() ? 'Uredi kontakt' : 'Novi kontakt' }}</h1>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()">
-  <label>
-    Ime
-    <input formControlName="firstName">
-  </label>
 
-  <label>
-    Prezime
-    <input formControlName="lastName">
-  </label>
+  <section class="form-card">
+    <h2>Osnovni podaci</h2>
 
-  <label>
-    Ulica
-    <input formControlName="street">
-  </label>
+    <div class="form-grid">
+      <label>
+        <span>Ime</span>
+        <input formControlName="firstName">
+      </label>
 
-  <label>
-    Grad
-    <input formControlName="city">
-  </label>
+      <label>
+        <span>Prezime</span>
+        <input formControlName="lastName">
+      </label>
 
-  <label>
-    Poštanski broj
-    <input formControlName="postalCode">
-  </label>
+      <label>
+        <span>Ulica</span>
+        <input formControlName="street">
+      </label>
 
-  <label>
-    Država
-    <input formControlName="country">
-  </label>
+      <label>
+        <span>Grad</span>
+        <input formControlName="city">
+      </label>
 
-  <label>
-    Opis
-    <textarea formControlName="description"></textarea>
-  </label>
+      <label>
+        <span>Poštanski broj</span>
+        <input formControlName="postalCode">
+      </label>
 
-  <h3>Telefoni</h3>
-  <div formArrayName="phoneNumbers">
-    @for (phone of phoneNumbers.controls; track $index) {
-      <div [formGroupName]="$index">
-        <input formControlName="type" placeholder="Tip (npr. Mobile)">
-        <input formControlName="value" placeholder="Broj">
-        <button type="button" (click)="removePhone($index)">Ukloni</button>
-      </div>
-    }
+      <label>
+        <span>Država</span>
+        <input formControlName="country">
+      </label>
+    </div>
+
+    <label class="full-width">
+      <span>Opis</span>
+      <textarea formControlName="description" rows="4"></textarea>
+    </label>
+  </section>
+
+  <section class="form-card">
+    <div class="section-header">
+      <h2>Telefoni</h2>
+
+      <button
+        type="button"
+        class="button button-secondary"
+        (click)="addPhone()">
+        + Dodaj telefon
+      </button>
+    </div>
+
+    <div formArrayName="phoneNumbers">
+      @for (phone of phoneNumbers.controls; track $index) {
+        <div [formGroupName]="$index" class="array-row">
+          <input
+            formControlName="type"
+            placeholder="Tip (npr. Mobile)">
+
+          <input
+            formControlName="value"
+            placeholder="Broj">
+
+          <button
+            type="button"
+            class="button button-danger-outline"
+            (click)="removePhone($index)">
+            Ukloni
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="form-card">
+    <div class="section-header">
+      <h2>E-mailovi</h2>
+
+      <button
+        type="button"
+        class="button button-secondary"
+        (click)="addEmail()">
+        + Dodaj e-mail
+      </button>
+    </div>
+
+    <div formArrayName="emails">
+      @for (email of emails.controls; track $index) {
+        <div [formGroupName]="$index" class="array-row">
+          <input
+            formControlName="type"
+            placeholder="Tip (npr. Work)">
+
+          <input
+            formControlName="value"
+            placeholder="E-mail">
+
+          <button
+            type="button"
+            class="button button-danger-outline"
+            (click)="removeEmail($index)">
+            Ukloni
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="form-card">
+    <h2>Tagovi</h2>
+
+    <label>
+      <span>Tagovi (odvojeni zarezom)</span>
+      <input
+        formControlName="tags"
+        placeholder="Rad, Prijatelj, Dobavljač">
+    </label>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="button button-primary">
+      Spremi
+    </button>
+
+    <a routerLink="/contacts" class="button button-secondary">
+      Odustani
+    </a>
   </div>
-  <button type="button" (click)="addPhone()">+ Dodaj telefon</button>
 
-  <h3>E-mailovi</h3>
-  <div formArrayName="emails">
-    @for (email of emails.controls; track $index) {
-      <div [formGroupName]="$index">
-        <input formControlName="type" placeholder="Tip (npr. Work)">
-        <input formControlName="value" placeholder="E-mail">
-        <button type="button" (click)="removeEmail($index)">Ukloni</button>
-      </div>
-    }
-  </div>
-  <button type="button" (click)="addEmail()">+ Dodaj e-mail</button>
-
-  <label>
-    Tagovi (odvojeni zarezom)
-    <input formControlName="tags" placeholder="Rad, Prijatelj">
-  </label>
-
-  <button type="submit">Spremi</button>
 </form>
