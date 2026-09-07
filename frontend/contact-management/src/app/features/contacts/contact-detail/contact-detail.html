@@ -1,8 +1,3 @@
-@if (notFound()) {
-  <p>Kontakt nije pronađen.</p>
-  <a routerLink="/contacts">Natrag na listu</a>
-}
-
 @if (contact(); as c) {
   <h1>{{ c.firstName }} {{ c.lastName }}</h1>
 
@@ -31,5 +26,6 @@
   </ul>
 
   <a [routerLink]="['/contacts', c.id, 'edit']">Uredi</a>
+  <button (click)="onDelete()">Obriši</button>
   <a routerLink="/contacts">Natrag na listu</a>
 }

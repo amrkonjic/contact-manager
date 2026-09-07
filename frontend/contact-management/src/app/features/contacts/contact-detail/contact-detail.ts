@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ContactService } from '../services/contact.service';
 import { Contact } from '../models/contact.model';
 
@@ -16,6 +16,7 @@ export class ContactDetail implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private contactService: ContactService
   ) {}
 
@@ -24,6 +25,20 @@ export class ContactDetail implements OnInit {
     this.contactService.getById(id).subscribe({
       next: (contact) => this.contact.set(contact),
       error: () => this.notFound.set(true)
+    });
+  }
+
+  onDelete(): void {
+    const current = this.contact();
+    if (!current) return;
+
+    const confirmed = confirm(
+      `Sigurno želiš obrisati kontakt ${current.firstName} ${current.lastName}?`
+    );
+    if (!confirmed) return;
+
+    this.contactService.delete(current.id).subscribe(() => {
+      this.router.navigate(['/contacts']);
     });
   }
 }
