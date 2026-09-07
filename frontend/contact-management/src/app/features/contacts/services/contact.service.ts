@@ -90,15 +90,13 @@ export class ContactService {
     );
   }
 
-  addTag(
-    contactId: number,
-    tagName: string
-  ): Observable<void> {
-    return this.http.post<void>(
-      `${this.baseUrl}/${contactId}/tags`,
-      tagName
-    );
-  }
+  addTag(contactId: number, tagName: string): Observable<void> {
+  return this.http.post<void>(
+    `${this.baseUrl}/${contactId}/tags`,
+    JSON.stringify(tagName),
+    { headers: { 'Content-Type': 'application/json' } }
+  );
+}
 
   removeTag(
     contactId: number,

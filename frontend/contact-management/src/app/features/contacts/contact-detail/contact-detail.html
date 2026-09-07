@@ -19,11 +19,30 @@
   </ul>
 
   <h3>Tagovi</h3>
-  <ul>
+
+    <ul>
     @for (tag of c.tags; track tag.id) {
-      <li>{{ tag.name }}</li>
+        <li>
+        {{ tag.name }}
+        <button
+            type="button"
+            (click)="onRemoveTag(tag.name)">
+            x
+        </button>
+        </li>
     }
-  </ul>
+    </ul>
+
+    <input
+    [(ngModel)]="newTagName"
+    placeholder="Novi tag (npr. Dobavljač)"
+    (keyup.enter)="onAddTag()">
+
+    <button
+    type="button"
+    (click)="onAddTag()">
+    + Dodaj tag
+    </button>
 
   <a [routerLink]="['/contacts', c.id, 'edit']">Uredi</a>
   <button (click)="onDelete()">Obriši</button>
